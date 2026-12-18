@@ -272,7 +272,7 @@ The difference between L1--SVM and L2--SVM is not statistically significant in m
 \label{sec:real}
 \subsection{Datasets}
 
-To examine whether the conclusions of the simulation carry over to real classification problems, we consider six datasets with $5$ to $26$ classes. Dry Bean \cite{uci}, Satimage, Segment, MNIST, and Letter are standard benchmark datasets \cite{WLWdata}. We also consider a speaker recognition dataset, which provides a practical application of the spherical data considered in the simulation study. Following the benchmark setup of Wu--Lin--Weng \cite{wlw}, we generate $20$ independent train--test splits for each dataset, with $300$ training and $500$ testing observations. All features are scaled to the interval $[-1,1]$. 
+To examine whether the conclusions of the simulation carry over to real classification problems, we consider six datasets with $5$ to $26$ classes. Table~\ref{tab:datasets} summarizes the main characteristics of these datasets. Dry Bean \cite{uci}, Satimage, Segment, MNIST, and Letter are standard benchmark datasets \cite{WLWdata}. We also consider a speaker recognition dataset, which provides a practical application of the spherical data considered in the simulation study. Following the benchmark setup of Wu--Lin--Weng \cite{wlw}, we generate $20$ independent train--test splits for each dataset, with $300$ training and $500$ testing observations. All features are scaled to the interval $[-1,1]$. 
 
 \begin{table}[t]
 \centering
@@ -411,69 +411,69 @@ Sciences under Doktogrant APP0801, and  APP0766.
 
 \noindent\textbf{Consent for publication} Not applicable.
 
-\noindent\textbf{Data availability} The datasets used in this study are publicly available.
+\noindent\textbf{Data availability} The Dry Bean dataset is available from the UCI Machine Learning Repository \cite{uci}. The Satimage, Segment, MNIST and Letter datasets are available from the benchmark data repository \cite{WLWdata}. The Catalan speech recordings were obtained from the Mozilla Common Voice corpus \cite{commonvoice}. The experimental results supporting the findings of this study are available at \url{https://github.com/Haidar2a/spanning_graph}.
 
 \noindent\textbf{Materials availability} Not applicable.
 
-\noindent\textbf{Code availability} The code, the data splits and the results of the experiments are available at \url{https://github.com/Haidar2a/spanning_graph}.
+\noindent\textbf{Code availability} The source code for the simulation study, real-data experiments, statistical analyses and figure generation is publicly available at \url{https://github.com/Haidar2a/spanning_graph}.
 
 \noindent\textbf{Author contributions} Ali Haidar: Methodology, Software, Visualization, Writing -- original draft. Muhammad Azeem: Software, Validation, Writing -- review and editing. Ondrej \v{S}uch: Conceptualization, Formal analysis, Supervision.
 
 \begin{thebibliography}{99}
 
-\bibitem{HTcoupling98} Hastie T, Tibshirani R (1998) Classification by pairwise coupling. The Annals of Statistics 26(2):451--471
+\bibitem{HTcoupling98} Hastie T, Tibshirani R (1998) Classification by pairwise coupling. The Annals of Statistics 26(2):451--471. \url{https://doi.org/10.1214/aos/1028144844}
 
 \bibitem{wlw} Wu TF, Lin CJ, Weng RC (2004) Probability estimates for multi-class classification by pairwise coupling. Journal of Machine Learning Research 5:975--1005
 
-\bibitem{votevsovo} Duan KB, Keerthi SS (2005) Which is the best multiclass SVM method? An empirical study. In: Proceedings of the International Workshop on Multiple Classifier Systems. Springer, pp 278--285
+\bibitem{votevsovo} Duan KB, Keerthi SS (2005) Which is the best multiclass SVM method? An empirical study. In: Proceedings of the International Workshop on Multiple Classifier Systems. Springer, pp 278--285. \url{https://doi.org/10.1007/11494683_28}
 
-\bibitem{Such1} \v{S}uch O, Barreda S (2016) Bayes covariant multi-class classification. Pattern Recognition Letters 84:99--106
+\bibitem{Such1} \v{S}uch O, Barreda S (2016) Bayes covariant multi-class classification. Pattern Recognition Letters 84:99--106. \url{https://doi.org/10.1016/j.patrec.2016.08.014}
 
-\bibitem{rocha} Rocha A, Goldenstein SK (2014) Multiclass from binary: Expanding one-versus-all, one-versus-one and ECOC-based approaches. IEEE Transactions on Neural Networks and Learning Systems 25(2):289--302
+\bibitem{rocha} Rocha A, Goldenstein SK (2014) Multiclass from binary: Expanding one-versus-all, one-versus-one and ECOC-based approaches. IEEE Transactions on Neural Networks and Learning Systems 25(2):289--302. \url{https://doi.org/10.1109/TNNLS.2013.2274735}
 
 \bibitem{SuchFabricius2023} \v{S}uch O, Fabricius R (2023) Bridging performance gap between minimal and maximal SVM models. Transactions on Machine Learning Research
 
-\bibitem{Diestel17} Diestel R (2017) Graph Theory, 5th ed. Graduate Texts in Mathematics 173. Springer
+\bibitem{Diestel17} Diestel R (2017) Graph Theory, 5th ed. Graduate Texts in Mathematics 173. Springer. \url{https://doi.org/10.1007/978-3-662-53622-3}
 
-\bibitem{hsulin2002} Hsu CW, Lin CJ (2002) A comparison of methods for multiclass support vector machines. IEEE Transactions on Neural Networks 13(2):415--425
+\bibitem{hsulin2002} Hsu CW, Lin CJ (2002) A comparison of methods for multiclass support vector machines. IEEE Transactions on Neural Networks 13(2):415--425. \url{https://doi.org/10.1109/72.991427}
 
 \bibitem{platt1999large} Platt JC, Cristianini N, Shawe-Taylor J (2000) Large margin DAGs for multiclass classification. In: Advances in Neural Information Processing Systems 12. MIT Press, pp 547--553
 
 \bibitem{takahashi2003optimizing} Takahashi F, Abe S (2003) Optimizing directed acyclic graph support vector machines. In: Proceedings of Artificial Neural Networks in Pattern Recognition (ANNPR 2003), pp 166--170
 
-\bibitem{zhou2017one} Zhou L, Wang Q, Fujita H (2017) One versus one multi-class classification fusion using optimizing decision directed acyclic graph for predicting listing status of companies. Information Fusion 36:80--89
+\bibitem{zhou2017one} Zhou L, Wang Q, Fujita H (2017) One versus one multi-class classification fusion using optimizing decision directed acyclic graph for predicting listing status of companies. Information Fusion 36:80--89. \url{https://doi.org/10.1016/j.inffus.2016.11.009}
 
 \bibitem{elkan2001foundations} Elkan C (2001) The foundations of cost-sensitive learning. In: Proceedings of the Seventeenth International Joint Conference on Artificial Intelligence, pp 973--978
 
 \bibitem{A062734} Sloane NJA (2026) Sequence A062734: Triangle read by rows in which row n gives the number of connected labeled graphs with n nodes and m edges. The On-Line Encyclopedia of Integer Sequences. Available at: \url{https://oeis.org/A062734}
 
-\bibitem{biggs1993algebraic} Biggs N (1993) Algebraic Graph Theory. Cambridge University Press
+\bibitem{biggs1993algebraic} Biggs N (1993) Algebraic Graph Theory. Cambridge University Press. \url{https://doi.org/10.1017/CBO9780511608704}
 
-\bibitem{stegerwormald} Steger A, Wormald NC (1999) Generating random regular graphs quickly. Combinatorics, Probability and Computing 8(4):377--396
+\bibitem{stegerwormald} Steger A, Wormald NC (1999) Generating random regular graphs quickly. Combinatorics, Probability and Computing 8(4):377--396. \url{https://doi.org/10.1017/S0963548399003867}
 
-\bibitem{vigerlatapy} Viger F, Latapy M (2016) Efficient and simple generation of random simple connected graphs with prescribed degree sequence. Journal of Complex Networks 4(1):15--37
+\bibitem{vigerlatapy} Viger F, Latapy M (2016) Efficient and simple generation of random simple connected graphs with prescribed degree sequence. Journal of Complex Networks 4(1):15--37. \url{https://doi.org/10.1093/comnet/cnv013}
 
-\bibitem{l1svm} Cortes C, Vapnik V (1995) Support-vector networks. Machine Learning 20(3):273--297
+\bibitem{l1svm} Cortes C, Vapnik V (1995) Support-vector networks. Machine Learning 20(3):273--297. \url{https://doi.org/10.1007/BF00994018}
 
-\bibitem{SAH} \v{S}uch O, Azeem M, Haidar A (2025) On canonical modelling alternatives for probabilistic multi-class support vector machines. In: Proceedings of the 2025 Innovations in Intelligent Systems and Applications Conference (ASYU). IEEE, pp 1--6
+\bibitem{SAH} \v{S}uch O, Azeem M, Haidar A (2025) On canonical modelling alternatives for probabilistic multi-class support vector machines. In: Proceedings of the 2025 Innovations in Intelligent Systems and Applications Conference (ASYU). IEEE, pp 1--6. \url{https://doi.org/10.1109/ASYU67174.2025.11208278}
 
 \bibitem{L2svm} Bartlett PL, Tewari A (2007) Sparseness vs estimating conditional probabilities: Some asymptotic results. Journal of Machine Learning Research 8:775--790
 
 \bibitem{plat} Platt JC (1999) Probabilistic outputs for support vector machines and comparisons to regularized likelihood methods. In: Smola AJ, Bartlett PL, Sch\"olkopf B, Schuurmans D (eds) Advances in Large Margin Classifiers. MIT Press, pp 61--74
 
-\bibitem{normal} Br\"ummer N, Swart A, Mo\v{s}ner L, Silnova A, Plchot O, Stafylakis T, Burget L (2022) Probabilistic spherical discriminant analysis: An alternative to PLDA for length-normalized embeddings. Preprint at https://arxiv.org/abs/2203.14893
+\bibitem{normal} Br\"ummer N, Swart A, Mo\v{s}ner L, Silnova A, Plchot O, Stafylakis T, Burget L (2022) Probabilistic spherical discriminant analysis: An alternative to PLDA for length-normalized embeddings. Preprint at https://arxiv.org/abs/2203.14893. \url{https://doi.org/10.48550/arXiv.2203.14893}
 
-\bibitem{sphereface} Liu W, Wen Y, Yu Z, Li M, Raj B, Song L (2017) SphereFace: Deep hypersphere embedding for face recognition. In: Proceedings of the 2017 IEEE Conference on Computer Vision and Pattern Recognition (CVPR). IEEE, pp 6738--6746
+\bibitem{sphereface} Liu W, Wen Y, Yu Z, Li M, Raj B, Song L (2017) SphereFace: Deep hypersphere embedding for face recognition. In: Proceedings of the 2017 IEEE Conference on Computer Vision and Pattern Recognition (CVPR). IEEE, pp 6738--6746. \url{https://doi.org/10.1109/CVPR.2017.713}
 
-\bibitem{fishervmf} Fisher RA (1953) Dispersion on a sphere. Proceedings of the Royal Society of London. Series A, Mathematical and Physical Sciences 217(1130):295--305
+\bibitem{fishervmf} Fisher RA (1953) Dispersion on a sphere. Proceedings of the Royal Society of London. Series A, Mathematical and Physical Sciences 217(1130):295--305. \url{https://doi.org/10.1098/rspa.1953.0064}
 
 
 
 \bibitem{tamme} Tammes PML (1930) On the origin of number and arrangement of the places of exit on the surface of pollen-grains. Recueil des Travaux Botaniques N\'eerlandais 27(1):1--84
 
-\bibitem{musin} Musin OR, Tarasov AS (2015) The Tammes problem for $N=14$. Experimental Mathematics 24(4):460--468
+\bibitem{musin} Musin OR, Tarasov AS (2015) The Tammes problem for $N=14$. Experimental Mathematics 24(4):460--468. \url{https://doi.org/10.1080/10586458.2015.1022842}
 
-\bibitem{artc} Elkin LA, Kay M, Higgins JJ, Wobbrock JO (2021) An aligned rank transform procedure for multifactor contrast tests. In: The 34th Annual ACM Symposium on User Interface Software and Technology (UIST). ACM, pp 754--768
+\bibitem{artc} Elkin LA, Kay M, Higgins JJ, Wobbrock JO (2021) An aligned rank transform procedure for multifactor contrast tests. In: The 34th Annual ACM Symposium on User Interface Software and Technology (UIST). ACM, pp 754--768. \url{https://doi.org/10.1145/3472749.3474784}
 
 \bibitem{uci} UCI Machine Learning Repository. Available at: \url{https://archive.ics.uci.edu/datasets}
 
@@ -481,11 +481,11 @@ Sciences under Doktogrant APP0801, and  APP0766.
 
 \bibitem{commonvoice} Mozilla Common Voice (2026) Common Voice speech datasets. Mozilla Data Collective. Available at: \url{https://mozilladatacollective.com/datasets}
 
-\bibitem{ecapa} Desplanques B, Thienpondt J, Demuynck K (2020) ECAPA-TDNN: Emphasized channel attention, propagation and aggregation in TDNN based speaker verification. Preprint at https://arxiv.org/abs/2005.07143
+\bibitem{ecapa} Desplanques B, Thienpondt J, Demuynck K (2020) ECAPA-TDNN: Emphasized channel attention, propagation and aggregation in TDNN based speaker verification. Preprint at https://arxiv.org/abs/2005.07143. \url{https://doi.org/10.48550/arXiv.2005.07143}
 
-\bibitem{spa} \v{S}uch O, Azeem M, Haidar A, \v{S}kvarek O (2026) Explainability of speaker recognition system via phonetic traits. In: Proceedings of the 2026 Signal Processing: Algorithms, Architectures, Arrangements, and Applications (SPA). IEEE, pp 189--194
+\bibitem{spa} \v{S}uch O, Azeem M, Haidar A, \v{S}kvarek O (2026) Explainability of speaker recognition system via phonetic traits. In: Proceedings of the 2026 Signal Processing: Algorithms, Architectures, Arrangements, and Applications (SPA). IEEE, pp 189--194. \url{https://doi.org/10.23919/SPA70513.2026.11767122}
 
-\bibitem{bhattacharya2019} Bhattacharya G, Alam J, Kenny P (2019) Adapting end-to-end neural speaker verification to new languages and recording conditions with adversarial training. In: Proceedings of ICASSP, pp 6041--6045
+\bibitem{bhattacharya2019} Bhattacharya G, Alam J, Kenny P (2019) Adapting end-to-end neural speaker verification to new languages and recording conditions with adversarial training. In: Proceedings of ICASSP, pp 6041--6045. \url{https://doi.org/10.1109/ICASSP.2019.8682611}
 
 \end{thebibliography}
 
