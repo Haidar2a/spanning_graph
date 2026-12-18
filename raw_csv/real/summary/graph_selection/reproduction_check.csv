@@ -1,0 +1,4 @@
+"Dataset","Saved_mean","New_mean","Max_abs_diff_per_run"
+"simulation",0.78595,0.78585,0.01
+"mnist",0.8727,0.8727,0
+"catalan",0.928,0.928,0

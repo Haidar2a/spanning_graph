@@ -1,0 +1,11 @@
+"Config","SVM","Test","Estimate","Runs_positive","N_runs","p","Note","p_holm"
+"6_9","L1-SVM","VT type ID01 vs mean of non-VT types",0.022035558127572,20,20,9.56917315705946e-05,"rank of ID01 among 20 types: mean 1.0, best 1, worst 1 (1 = best)",0.000286672345172323
+"6_9","L1-SVM","VT type ID04 vs mean of non-VT types",0.0206577803497943,20,20,9.56917315705946e-05,"rank of ID04 among 20 types: mean 2.2, best 2, worst 7 (1 = best)",0.000286672345172323
+"6_9","L1-SVM","Spearman rho(type accuracy, log|Aut|), per run",0.0834208759278377,20,20,9.55574483907745e-05,"median rho = 0.076",0.000286672345172323
+"6_9","L2-SVM","VT type ID01 vs mean of non-VT types",0.0225707883230453,20,20,9.56917315705946e-05,"rank of ID01 among 20 types: mean 1.1, best 1, worst 2 (1 = best)",0.000285867932059928
+"6_9","L2-SVM","VT type ID04 vs mean of non-VT types",0.0212846772119341,20,20,9.56917315705946e-05,"rank of ID04 among 20 types: mean 1.9, best 1, worst 2 (1 = best)",0.000285867932059928
+"6_9","L2-SVM","Spearman rho(type accuracy, log|Aut|), per run",0.0616793082852386,20,20,9.52893106866428e-05,"median rho = 0.052",0.000285867932059928
+"7_14","L1-SVM","VT type ID64 vs mean of non-VT types",0.00843597028758595,20,20,9.56917315705946e-05,"rank of ID64 among 64 types: mean 1.9, best 1, worst 5 (1 = best)",0.000191383463141189
+"7_14","L1-SVM","Spearman rho(type accuracy, log|Aut|), per run",-0.203647098115017,0,20,9.56917315705946e-05,"median rho = -0.199",0.000191383463141189
+"7_14","L2-SVM","VT type ID64 vs mean of non-VT types",0.00986486970449555,19,20,0.000111576610520002,"rank of ID64 among 64 types: mean 5.8, best 1, worst 43 (1 = best)",0.000191383463141189
+"7_14","L2-SVM","Spearman rho(type accuracy, log|Aut|), per run",-0.202501056747458,0,20,9.56917315705946e-05,"median rho = -0.191",0.000191383463141189

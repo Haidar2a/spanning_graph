@@ -1,0 +1,6 @@
+"Family","Config","k","m","Ref_ID","Ref_Type","Labeled","Aut","Regular","VT","Triangles","Vertex_Orbits","Edge_Orbits","Lambda2","Degree_Seq"
+"5_5__ID01","5_5",5,5,1,1,12,10,TRUE,TRUE,0,1,1,0.690983,"22222"
+"5_5__ID02","5_5",5,5,2,2,30,4,FALSE,FALSE,1,3,3,0.690983,"42211"
+"5_5__ID03","5_5",5,5,3,3,60,2,FALSE,FALSE,0,4,3,0.591752,"32221"
+"5_5__ID04","5_5",5,5,4,4,60,2,FALSE,FALSE,1,4,4,0.345943,"32221"
+"5_5__ID05","5_5",5,5,5,5,60,2,FALSE,FALSE,1,3,3,0.565741,"33211"

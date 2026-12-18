@@ -1,0 +1,492 @@
+\documentclass[pdflatex,sn-basic,Numbered,iicol]{sn-jnl}
+
+\usepackage{graphicx}
+\usepackage{multirow}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{amsthm}
+\usepackage{mathtools}
+\usepackage{bm}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{microtype}
+
+\theoremstyle{thmstyleone}
+\newtheorem{theorem}{Theorem}
+
+\raggedbottom
+
+\begin{document}
+
+\title[Graph structure in partial Wu--Lin--Weng models]{On the impact of graph structure on partial Wu--Lin--Weng models}
+
+\author[1,2]{\fnm{Ali} \sur{Haidar}}\email{haidar@savbb.sk (ORCID: \href{https://orcid.org/0000-0002-7498-4220}{0000-0002-7498-4220})}
+\author*[1,2]{\fnm{Muhammad} \sur{Azeem}}\email{azeem@savbb.sk (ORCID: \href{https://orcid.org/0009-0005-5040-6679}{0009-0005-5040-6679})}
+\author[1]{\fnm{Ondrej} \sur{\v{S}uch}}\email{ondrejs@savbb.sk (ORCID: \href{https://orcid.org/0000-0002-8140-241X}{0000-0002-8140-241X})}
+
+\affil[1]{\orgdiv{Mathematical Institute}, \orgname{Slovak Academy of Sciences}, \orgaddress{\city{Bansk\'a Bystrica}, \country{Slovakia}}}
+
+\affil[2]{\orgdiv{Faculty of Mathematics, Physics and Informatics}, \orgname{Comenius University Bratislava}, \orgaddress{\street{Mlynsk\'a dolina F1}, \city{Bratislava}, \postcode{842 48}, \country{Slovakia}}}
+
+\abstract{In one--vs--one classification, the number of binary classifiers grows quadratically with the number of classes. Reducing this number raises the question of which class pairs should be compared. We formulate this question in graph--theoretic terms, where vertices represent classes and edges correspond to binary classifiers. We extend the Wu--Lin--Weng probability coupling method to connected subgraphs and prove that the resulting optimization problem has a unique minimum satisfying the non--negativity constraints. Using simulated data and six real datasets with 5 to 26 classes, we compare symmetric (vertex--transitive) and non--symmetric graphs with the same numbers of vertices and edges, using both L1 and L2 support vector machine (SVM) binary classifiers. Symmetric graphs are more accurate with either classifier, with gains of up to 8.4 percentage points on real data, and this advantage is largely attributable to regularity. However, symmetry alone does not guarantee a good graph. We therefore investigate which structural property identifies an accurate regular graph. For ten classes, the regular graph with the most spanning trees is the best or nearly the best of its degree on MNIST and a speaker recognition dataset. Our results support the use of regular graphs that are not too sparse and have many spanning trees.}
+
+\keywords{Multiclass decomposition, Pairwise probability coupling, Graph structure, Spanning trees, Support vector machines}
+
+\maketitle
+
+\section{Introduction}
+
+
+A popular way to decompose multiclass classification problem rests on coupling of probabilistic binary classifiers (so-called one-vs-one method) \cite{HTcoupling98, wlw}. This method has been shown to yield better results than voting-based approaches \cite{votevsovo}. Moreover, it is well-grounded theoretically, since it is derived from  the properties of multiclass Bayes classifier \cite{Such1}. Support vector machines (SVMs) are naturally formulated for binary classification, and the one-vs-one approach provides a straightforward way to extend them to multiclass problems. The main disadvantage of the method is that number of required binary classifiers grows quadratically with the number of classes. Since modern machine learning routinely faces problems with a large number of classes, the classical one-vs-one method becomes impractical \cite{rocha}.
+
+In this paper, we will study \emph{partial Wu--Lin--Weng models} (PWLW), a modification of the models introduced by Wu--Lin--Weng \cite{wlw}. The primary difference is that the partial models reduce the number of needed binary classifiers. For the reduction to work, one is faced with two design problems. The first is the problem of choosing which binary classifiers to train. The second is how to extend the known coupling methods to the chosen binary classifiers. In order to grasp the former problem we view it in graph--theoretic terms. Any set of binary classifiers among classes can be viewed as a spanning subgraph of a complete graph \cite{SuchFabricius2023,Diestel17} with vertices corresponding to the classes and edges corresponding to the binary classifiers. The first problem can be rephrased as what kind of a subgraph would be more advantageous to use in PWLW. 
+
+We can take inspiration from  experimental design, where one commonly adopts schemes exhibiting symmetry. For instance, randomized complete block designs balance nuisance sources of variation by ensuring every treatment appears equally often within each homogeneous block. Therefore one may hope that PWLW based on graphs with symmetry would be more accurate.  
+
+
+Our key contributions are four--fold: (i)~We extend Wu--Lin--Weng coupling to connected spanning subgraphs and prove that its solution is unique and non--negative; (ii)~We show that symmetric graphs are more accurate on average than non--symmetric graphs with the same number of vertices and edges, and that this advantage is largely due to regularity; (iii)~We quantify the accuracy lost by reducing the number of binary classifiers, taking the full one--vs--one model as the baseline, and compare L1--SVM with L2--SVM in this setting; and (iv)~We examine which structural graph property helps to select an accurate regular graph.
+
+\section{Related work}
+\label{sec:related}
+
+Pairwise coupling estimates class probabilities from binary classifiers trained on pairs of classes. Hastie and Tibshirani \cite{HTcoupling98} introduced the approach, and Wu et al. \cite{wlw} proposed alternative formulations and compared them on benchmark datasets. \v{S}uch and Barreda \cite{Such1} derived coupling methods that remain consistent when the class priors change, a property that the earlier methods do not guarantee. Decompositions of a multiclass problem into binary ones are reviewed in \cite{rocha}. Hsu and Lin \cite{hsulin2002} compared several ways of extending support vector machines to many classes and found the one-against-one method and the directed acyclic graph SVM (DAGSVM) the most suitable for practical use. \v{S}uch and Fabricius \cite{SuchFabricius2023} studied the gap in performance between models that use a minimal and a maximal set of binary classifiers.
+
+Reducing the number of pairwise classifiers is not a new problem. A notable example is the decision directed acyclic graph (DDAG) of Platt et al. \cite{platt1999large}, which classifies a sample from one of $k$ classes by evaluating only $k-1$ binary classifiers. Each node of the graph compares the first and last classes in a list of the remaining candidates and removes the rejected one. Takahashi and Abe \cite{takahashi2003optimizing} improved the DDAG by placing easily separable class pairs at the upper nodes, and Zhou et al. \cite{zhou2017one} chose the structure of the graph by optimizing its fit on the training data. All these methods still require every pairwise classifier to be trained, and they return class labels rather than posterior probabilities, which are needed, for instance, in cost--sensitive decisions \cite{elkan2001foundations}. In contrast, we train only the classifiers on the edges of a chosen graph, estimate class probabilities from them, and take the full Wu--Lin--Weng model \cite{wlw} as the baseline.
+
+\section{Preliminaries}
+\label{sec:prelim}
+
+\subsection{Graph symmetry}
+
+The notion of symmetry of graphs can take multiple forms. For instance, one can view regular graphs (e.g. graphs where all vertices are incident with the same number of edges), as (locally) symmetric. More global notion requires the existence of graph automorphisms that map any vertex to any other vertex, such graphs are called vertex--transitive.  In this paper, we adopt more global definition (vertex--transitive) as our notion of graph symmetry and investigate whether coupling based on symmetric graphs systematically outperforms coupling based on non-symmetric graphs with the same number of vertices and edges.
+
+
+Every symmetric graph is necessarily regular; however, the converse does not hold. In particular, a symmetric graph with $k$ vertices and $m$ edges must satisfy $(2m=kd)$, where $d$ denotes the common degree of its vertices. This condition restricts the possible values of $m$ for which symmetric graphs can exist. Accordingly, in this study, we consider only those vertex--edge pairs $(k,m)$ that admit symmetric graphs, ensuring a consistent basis for comparing their performance with that of non-symmetric graphs. We further divide the non-symmetric graphs into regular and non-regular classes. No closed-form expressions are known for the cardinalities of these graph families. Table~\ref{tab:graph_census} summarizes the admissible edge counts for graphs with up to ten vertices, together with the subset of edge counts for which regular non-symmetric graphs exist.  The total number of connected labeled graphs is available in OEIS A062734~\cite{A062734}. Regular graphs with a large number of vertices need not be found by enumeration, since they can be constructed directly. A connected $d$--regular symmetric graph with $d\geq 2$ can be obtained as a circulant graph, that is, a Cayley graph of the cyclic group \cite{biggs1993algebraic}: each vertex $i$ is joined to $i\pm s \pmod{k}$ for $\lfloor d/2\rfloor$ distinct offsets $s<k/2$ including $s=1$, and, if $d$ is odd (so $k$ is even), also to $i+k/2$. Random regular graphs can be generated efficiently with the algorithm of Steger and Wormald \cite{stegerwormald} or the method of Viger and Latapy \cite{vigerlatapy}.
+
+
+\begin{table}[!ht]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\caption{Admissible edge counts for symmetric and non-symmetric graphs (second column), and those admitting regular non-symmetric graphs (third column).}
+\label{tab:graph_census}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}cll@{}}
+\toprule
+$k$ & Admissible edge counts $m$ & \shortstack[l]{$m$ admitting regular\\non-symmetric graphs} \\
+\midrule
+4  & 4                           & -- \\
+5  & 5                           & -- \\
+6  & 6, 9, 12                    & -- \\
+7  & 7, 14                       & 14 \\
+8  & 8, 12, 16, 20, 24           & 12, 16, 20 \\
+9  & 9, 18, 27                   & 18, 27 \\
+10 & 10, 15, 20, 25, 30, 35, 40  & 15, 20, 25, 30, 35 \\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\subsection{Coupling for PWLW models}
+
+\emph{Pairwise coupling} refers to an algorithm that converts probabilistic predictions of binary classifiers to a multi-class prediction. The most commonly used method is the second method of Wu--Lin--Weng, which was defined for converting a complete set of pairwise classifiers. We now provide an extension to partial models using graph theoretic terms. 
+
+
+Let $G=(V,E^\prime)$ be a connected subgraph of the complete graph $K_k$ on $k$ vertices. Here the set of edges $E^{\prime}$ corresponds to a  subset of available pairwise comparisons.  For each pair of classes $i$ and $j$, let $r_{ij}$ denote the pairwise probability of class $i$ by the corresponding binary classifier, with $r_{ji}=1-r_{ij}$. The coupling is achieved by solving the following optimization problem:
+
+\begin{equation}
+\begin{split}
+\min_{\bm{p}}
+\sum_{(i,j)\in E^\prime}
+\left(r_{ji}p_i-r_{ij}p_j\right)^2, \\  \text{subject to} \quad p_i \ge 0, \quad  \sum_{i=1}^{k} p_i = 1.
+\end{split}
+\label{eq:subwlw}
+\end{equation}
+For the complete graph, this equals the objective of Wu--Lin--Weng \cite{wlw} up to a constant factor of $2$, because the sum there runs over ordered pairs. As there, we drop the non-negativity constraints $p_i \ge 0$. The following theorem establishes that the minimum is unique and satisfies these constraints for any connected subgraph.
+
+
+\begin{theorem}
+Let $G=(V,E')$ be a connected subgraph of the complete graph $K_k$.
+Assume that $0<r_{ij}<1$ and $r_{ji}=1-r_{ij}$ for every
+$(i,j)\in E'$. Consider the optimization problem
+\begin{equation}
+    \min_{\bm{p}}
+    \sum_{(i,j)\in E'}
+    (r_{ji}p_i-r_{ij}p_j)^2
+    \quad \text{subject to} \quad
+    \sum_{i=1}^{k}p_i=1.
+\end{equation}
+Then the problem has a unique global minimum $\bm{p}$; moreover, one has
+$p_i\geq 0$ for all $i$.
+\end{theorem}
+
+\begin{proof}
+Define the objective function as the quadratic form
+$$
+f(\bm{p})=\frac{1}{2}\bm{p}^TQ\bm{p},
+$$
+where $Q\in\mathbb{R}^{k\times k}$ is the symmetric matrix
+defined by
+$$
+\bm{x}^TQ\bm{x}
+=2\sum_{(i,j)\in E'}
+(r_{ji}x_i-r_{ij}x_j)^2.
+$$
+Since this is a sum of squares, $Q$ is positive semidefinite.
+
+For any $\bm{x}\in\ker(Q)$, we have 
+$$
+r_{ji}x_i=r_{ij}x_j, \qquad  (i,j)\in E'.
+$$
+Since $G$ is connected, the above edge equations determine all components
+from any one component along paths in $G$.
+Thus, $\dim(\ker Q)\leq 1$. Moreover, since
+$r_{ij},r_{ji}>0$, every nonzero vector in
+$\ker(Q)$ has all components nonzero and of the
+same sign. Consequently,
+$$
+\bm{e}^T\bm{x}\neq 0
+\quad \text{for every nonzero } \bm{x}\in\ker(Q),
+$$
+where $\bm{e}=(1,\ldots,1)^T$. The Karush--Kuhn--Tucker (KKT) conditions for the constrained problem are
+$$
+\begin{bmatrix}
+Q & \bm{e}\\
+\bm{e}^T & 0
+\end{bmatrix}
+\begin{bmatrix}
+\bm{p}\\
+\lambda
+\end{bmatrix}
+=
+\begin{bmatrix}
+\bm{0}\\
+1
+\end{bmatrix}.
+$$
+We show that the KKT matrix is nonsingular. Suppose
+\begin{align}
+Q\bm{v}+c\bm{e} &= \bm{0}, \label{eq:kkt1}\\
+\bm{e}^T\bm{v} &= 0. \label{eq:kkt2}
+\end{align}
+Multiplying (\ref{eq:kkt1}) by $\bm{v}^T$ and using
+(\ref{eq:kkt2}) gives
+$\bm{v}^TQ\bm{v}=0$.
+Since $Q$ is positive semidefinite,
+$\bm{v}\in\ker(Q)$. Together with
+(\ref{eq:kkt2}), the null-space property implies
+$\bm{v}=\bm{0}$. Substituting into
+(\ref{eq:kkt1}) yields $c=0$. 
+
+Thus, the KKT matrix is nonsingular. Since the
+objective is convex and the constraint is affine,
+the KKT system has a unique solution, which is
+the unique global minimum.
+Finally, let $\bm{p}^*$ denote this minimum and define
+$$
+S=\sum_{i=1}^{k}|p_i^*|,
+\qquad
+q_i=\frac{|p_i^*|}{S}.
+$$
+Since $\sum_i p_i^*=1$, we have $S\geq 1$, and
+$\bm{q}$ satisfies the equality constraint.
+For positive $r_{ij}$ and $r_{ji}$,
+$$
+\left(r_{ji}|p_i^*|-r_{ij}|p_j^*|\right)^2
+\leq
+\left(r_{ji}p_i^*-r_{ij}p_j^*\right)^2.
+$$
+Hence,
+$$
+f(\bm{q})\leq\frac{f(\bm{p}^*)}{S^2}
+\leq f(\bm{p}^*).
+$$
+By uniqueness of the minimum, $\bm{q}=\bm{p}^*$,
+which implies $p_i^*\geq 0$ for all $i$.
+\end{proof}
+
+
+\subsection{Binary classifiers}
+
+To train binary classifiers for each pair of classes, we consider two support vector machine (SVM) types. The first is the SVM with hinge loss (L1--SVM), which is widely used in one-vs-one classification schemes \cite{l1svm, SAH}. The second is the SVM with squared hinge loss (L2--SVM), whose inclusion is motivated by the theoretical findings of Bartlett and Tewari \cite{L2svm}, who demonstrated its advantages over L1--SVM in asymptotic conditional probability estimation. Both classifiers are trained separately for each class pair using a radial basis function (RBF) kernel. Their hyperparameters are optimized via grid search, with $\log_2(C)$ ranging from $-5$ to $15$ and $\log_2(\gamma)$ ranging from $-15$ to $15$. Finally, probability estimates are obtained using Platt scaling \cite{plat}.
+
+
+\subsection{Software libraries}
+
+The experimental workflows and data preparations were implemented mainly within the \textit{R} statistical computing environment. Both L1--SVM and L2--SVM were trained by solving dual quadratic program with \textit{quadprog} package. The coupling problem (\ref{eq:subwlw}) was implemented in \textit{C++} via \textit{Rcpp}. For the enumeration of graphs, we employ the \textit{igraph} package, whereas the generation of regular graphs is performed using the \textit{nauty} package. The statistical analysis used the \textit{ARTool} package. The speaker embeddings were extracted in \textit{Python} using \textit{PyTorch}.
+
+Claude Code (Anthropic) was used to assist with implementing the simulations and figures, checking mathematical derivations, verifying bibliographic references, and editing the English of the manuscript. The authors reviewed all AI-assisted content and take full responsibility for the content of the manuscript.
+
+
+\section{Simulation study}
+\label{sec:simulation}
+\subsection{von Mises–Fisher distribution and simulation design}
+\label{sec:simdesign}
+Motivated by speaker recognition, where recordings are represented by length--normalized embeddings \cite{normal}, and by face recognition, where hypersphere embeddings are also used \cite{sphereface}, we first consider data on a sphere generated from the von Mises--Fisher distribution \cite{fishervmf}. We generate observations with three features on \(S^2\) which is the unit sphere in \(\mathbb{R}^3\). For each class \(k\), the observations come from a von Mises--Fisher distribution with mean direction \(\mu_k\) and concentration parameter \(\varkappa=8\) which controls the concentration around the mean direction. To define the class directions, we use a solution of the Tammes problem \cite{tamme} for each number of classes considered. The Tammes problem seeks a configuration of points on the sphere that maximizes the minimum pairwise angular distance \cite{musin}. Thus, the selected class centers are distributed over the sphere as evenly as possible. We generate $50$ observations per class for training and $100$ observations per class for testing. The experiment is repeated independently $20$ times. An example for $k=7$ is shown in Fig.~\ref{fig:vmf}.
+
+\begin{figure}[!h]
+    \centering
+    \includegraphics[width=0.75\linewidth]{vMFD.pdf}
+    \caption{Simulated data for $k=7$ classes on the unit sphere $S^2$. Each class is drawn from a von Mises--Fisher distribution with concentration $\varkappa=8$, and the circled markers are the class mean directions $\mu_k$, placed by the solution of the Tammes problem}
+    \label{fig:vmf}
+\end{figure}
+
+Table~\ref{tab:graph_census} summarizes the considered vertex--edge pairs $(k,m)$ for the graph configurations studied in this work. For (4 $\leq k \leq$ 7), we evaluate all labeled graphs belonging to the three families: symmetric, regular non-symmetric, and non-symmetric. However, enumeration becomes computationally infeasible for larger values of $k$. For instance, the configuration $(8,8)$ alone contains almost 1.4 million non-symmetric labeled graphs. To address this limitation, for $k\geq 8$ we adopt a sampling strategy. Whenever the number of labeled graphs in a family exceeds $20{,}000$, we randomly select $20{,}000$ graphs for evaluation. Regular non--symmetric graphs are sampled separately by isomorphism type, selecting at most $2{,}000$ labeled graphs per type to ensure that every type is represented.
+
+In each run the binary classifiers are trained only once. Each graph then couples the pairwise probabilities on its own edges. Since all graphs within a run share the same classifiers, a difference in accuracy between two graphs can come only from the choice of edges. For each run, we average test accuracy over the labeled graphs of each family giving $20$ values per family. Since same data and classifiers are used across families within each run, we compare them using aligned rank transform (ART) ANOVA \cite{artc} with run as a block, followed by pairwise contrasts with Holm's correction.
+
+\subsection{Symmetric versus non--symmetric}
+We first compare symmetric and non--symmetric graphs across all 22 partial graph configurations. For $\varkappa=8$, symmetric graphs reach a higher accuracy than non--symmetric graphs in all $22$ configurations. The difference is statistically significant in every configuration for the L1--SVM and in every configuration except $(10,40)$ for the L2--SVM. Figure~\ref{fig:67box} shows two representative configurations $(6,9)$ and $(7,14)$ where symmetric graphs are better in all $20$ runs. Configuration $(7,14)$ is shown because it also contains a regular non--symmetric type. Here symmetric and regular non--symmetric graphs do not differ ($p=0.584$), while both are clearly better than non--symmetric graphs. The same holds for $k=8,9,10$, where symmetric and regular non--symmetric graphs do not differ significantly in any of the configurations where both are present, except $(10,15)$, where symmetric graphs are better by $0.5$ percentage points. This suggests that the advantage of symmetric graphs is closely related to the fact that all vertices have the same degree, i.e. every class is compared with the same number of other classes. The size of the gain also depends on the number of edges. It is largest for sparse graphs, reaching $3.7$--$7.6$ percentage points for cycle configurations with $k\geq5$, and becomes smaller as more edges are added.
+
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=0.9\linewidth,
+trim=0bp 30bp 0bp 16bp,clip]{pboxplots_v2.pdf}
+    \caption{Test accuracy of the L2--SVM for $(6,9)$ and $(7,14)$ with $\varkappa=8$ shown in left and right panels respectively. Each point represents the mean accuracy over graphs in one run. Boxplots summarize the results over $20$ runs and brackets show the pairwise comparison results}
+    \label{fig:67box}
+\end{figure}
+
+
+\subsection{Comparison with the complete graph}
+We now compare the accuracy of the partial graphs with that of the complete graph. Figure~\ref{fig:89comparison} shows how the accuracy changes with the average degree ($2m/k$). In particular, the complete graph has average degree $k-1$, so a graph with average degree $2m/k$ contains a fraction $2m/(k(k-1))$ of its edges. For all graph families, accuracy generally increases with the average degree and approaches that of the complete graph. Notably, symmetric graphs reach comparable accuracy with fewer edges, and hence fewer pairwise classifiers, than non-symmetric graphs. 
+
+Symmetric graphs lose at most $0.4$ percentage points in average accuracy with $57\%$ or more of the edges of the complete graph. In contrast, for $k\geq 6$, non--symmetric graphs with $57$--$67\%$ of the edges lose between $0.5$ and $2.1$ percentage points. For example, in $(8,16)$ (average degree $4$), symmetric graphs lose $0.4$ percentage points, compared with $1.5$ for non--symmetric graphs. The difference is also observed with fewer edges. In $(9,18)$ (average degree $4$), the losses are $0.7$ and $2.7$ percentage points, respectively, while in $(10,25)$ (average degree $5$) they are $0.5$ and $1.4$. Very sparse symmetric graphs, such as cycles, lose between $10$ and $16$ percentage points for $k\geq 7$, representing that too few pairwise classifiers can lead to a considerable loss in accuracy.
+
+\begin{figure*}[t]
+    \centering
+    \includegraphics[width=0.8\textwidth,trim=0bp 14bp 0bp 12bp,clip]{fig3sim.pdf}
+    \caption{Mean test accuracy of the L2--SVM over
+$20$ runs for $k=6,\ldots,10$ with $\varkappa=8$,
+plotted against the average degree $(2m/k)$.
+The dashed lines represent the accuracy of complete graphs}
+    \label{fig:89comparison}
+\end{figure*}
+
+
+\subsection{Effect of concentration and binary classifiers}
+
+To examine whether the results depend on the difficulty of classification, we repeat the simulations with $\varkappa=4$ and $\varkappa=16$. Smaller values of $\varkappa$ produce more dispersed observations and greater overlap between classes. The advantage of symmetric graphs remains across all $22$ configurations, but its size depends on $\varkappa$. For $\varkappa=4$, the average gain is approximately $0.6$--$0.8$ percentage points, compared with $2.2$--$3.1$ percentage points for $\varkappa=8$ and $\varkappa=16$. This suggests that the advantage of symmetric graphs becomes smaller when the classes overlap more strongly.
+
+The difference between L1--SVM and L2--SVM is not statistically significant in most configurations. Where a significant difference is observed, the L2--SVM achieves higher accuracy. We therefore use the L2--SVM to illustrate the results in Figures~\ref{fig:67box} and~\ref{fig:89comparison}. The corresponding results for the L1--SVM are given in Online Resource 1. Both classifiers are retained in the simulation study to examine whether the effect of graph symmetry depends on the binary classifier. 
+
+
+\section{Real--data experiments}
+\label{sec:real}
+\subsection{Datasets}
+
+To examine whether the conclusions of the simulation carry over to real classification problems, we consider six datasets with $5$ to $26$ classes. Dry Bean \cite{uci}, Satimage, Segment, MNIST, and Letter are standard benchmark datasets \cite{WLWdata}. We also consider a speaker recognition dataset, which provides a practical application of the spherical data considered in the simulation study. Following the benchmark setup of Wu--Lin--Weng \cite{wlw}, we generate $20$ independent train--test splits for each dataset, with $300$ training and $500$ testing observations. All features are scaled to the interval $[-1,1]$. 
+
+\begin{table}[t]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\caption{Summary of the datasets used in the real--data experiments. Sample counts refer to the original datasets, except for Catalan, where 2,000 recordings were selected. Dry Bean originally contains seven classes \cite{uci}, of which five were used in this study.}
+\label{tab:datasets}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lccc@{}}
+\toprule
+Dataset & \# Features & \# Classes & \# Samples \\
+\midrule
+Dry Bean & 16  & 5  & 13,611 \\
+Satimage & 36  & 6  & 6,435 \\
+Segment  & 19  & 7  & 2,310 \\
+MNIST    & 784 & 10 & 70,000 \\
+Catalan  & 192 & 10 & 2,000 \\
+Letter   & 16  & 26 & 20,000 \\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+
+For speaker recognition, we use recordings from the Catalan part of the Common Voice corpus \cite{commonvoice}. We randomly selected ten speakers and $200$ validated recordings per speaker. To make the classification problem more challenging, we used from each recording one randomly selected segment of $0.75$ seconds instead of the full recording. Each segment is represented by a $192$-dimensional speaker embedding obtained from an ECAPA--TDNN \cite{ecapa, spa} network trained on Pashto speech \cite{commonvoice}. Thus, the network was evaluated on a language and speakers not included in its training, a setting known as domain shift \cite{bhattacharya2019}.
+
+\subsection{Experimental setup}
+
+The binary classifiers and statistical analysis follow the same procedure as in the simulation study. For $k\leq7$, all connected labeled graphs are evaluated. For $k=10$, we use the same graph sampling procedure as in the simulation. For $k=26$, complete enumeration is computationally infeasible, and we sample the three graph families. Symmetric graphs are sampled from Cayley graphs, while regular non--symmetric and non--symmetric graphs are sampled separately. Symmetric graphs exist for configurations with $m=13d$, where vertex degree $d=2,\ldots,24$. For each configuration, we sample $20{,}000$ labeled symmetric graphs from Cayley graphs of the two groups of order $26$, which give $4{,}088$ graph types up to isomorphism. Symmetric graphs that are not Cayley graphs are not included. We also sample $20{,}000$ regular non--symmetric graphs using the method of Viger and Latapy \cite{vigerlatapy}, and $20{,}000$ non--symmetric graphs from connected graphs with the same number of edges. For $m=26$ and $m=312$, regular non--symmetric graphs do not exist. For $k=5$, $6$, $7$, and $10$, we consider the partial graph configurations listed in Table~\ref{tab:graph_census}. This gives $1$, $3$, $2$, $7$, $7$, and $23$ partial graph configurations with a symmetric graph for Dry Bean, Satimage, Segment, MNIST, Catalan, and Letter, respectively, $43$ in total. Equivalence to the complete graph is tested with two one--sided paired $t$--tests ($5\%$ level, margin of one percentage point).
+
+\subsection{Result and discussion}
+
+Now we turn to the central question of our paper on real data. As in the simulation study, we use the L2--SVM to present the results, which are summarized in Figure~\ref{fig:real_degree} and in Table~\ref{tab:real_summary}. We can see that  symmetric graphs achieve higher mean accuracy than non--symmetric graphs in all $43$ partial graph configurations. The difference is statistically significant in $42$ configurations, with the only exception being $(10,40)$ for Catalan, where the gain is $0.01$ percentage points. For the L1--SVM, the difference is significant in all $43$ configurations. The size of the gain depends on the dataset and generally becomes smaller as more edges are added.
+
+The next question is whether this advantage comes from symmetry itself or from regularity. To examine this, we compare symmetric graphs with regular non--symmetric graphs in the $32$ configurations where both families exist. For the L2--SVM, the difference is statistically significant in $15$ configurations, but it does not always favour the same family. The largest difference is $0.6$ percentage points in favour of symmetric graphs for MNIST in $(10,15)$. In the remaining configurations, the difference is below $0.35$ percentage points. This suggests that a large part of the advantage of symmetric graphs comes from their regularity, since every class is compared with the same number of other classes.
+
+\begin{figure*}[t]
+    \centering
+   \includegraphics[width=0.8\textwidth]{fig4real.pdf}
+   \caption{Mean test accuracy of the L2--SVM over $20$ splits for the six real datasets, plotted against the average degree $(2m/k)$, for the numbers of edges at which a symmetric graph exists. The dashed lines represent the accuracy of the complete graphs}
+    \label{fig:real_degree}
+\end{figure*}
+
+
+We also compare the accuracy of the subgraphs with that of the complete graph. Very sparse symmetric graphs lose a considerable amount of accuracy. For example, symmetric cycles lose $28.9$ percentage points for Segment and $40.9$ percentage points for Letter. The loss becomes smaller as the number of edges increases. With a margin of one percentage point, symmetric graphs achieve statistically equivalent accuracy to the complete graph for four of the six datasets, while using fewer pairwise classifiers. For Catalan, this is achieved in $(10,25)$ (average degree $5$), which uses only $56\%$ of the edges of the complete graph. No such partial symmetric configuration is found for Dry Bean or Segment.
+
+Finally, we compare two binary classifiers. The L2--SVM achieves significantly higher accuracy than the L1--SVM in $15$ out of $43$ configurations, while no significant difference is observed in the remaining configurations. We measure the quality of the pairwise probability estimates by the log--loss, that is, the average negative logarithm of the probability assigned to the true class, computed for each pair of classes on its test observations. Lower values are better. The L2--SVM also has significantly lower log--loss for Catalan and Letter. Nevertheless, the advantage of symmetric over non--symmetric graphs is observed with both classifiers.
+
+
+\begin{table}[t]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\caption{Summary of the real--data experiments: accuracy of the complete graph $K_k$ (L2--SVM); configurations where symmetric graphs are significantly better than non--symmetric ones; range of gains; smallest share of edges equivalent to $K_k$ within $1$\,pp (-- if none); and configurations where L2--SVM is significantly better than L1--SVM.}
+\label{tab:real_summary}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lcccccc@{}}
+\toprule
+Dataset & $k$ & \shortstack{Acc.\\of $K_k$} & \shortstack{Sym.\ $>$\\non-sym.} & \shortstack{Gain\\(pp)} & \shortstack{Within $1$\,pp\\of $K_k$} & \shortstack{L2\\better} \\
+\midrule
+Dry Bean & 5  & 0.915 & 1/1   & 3.69       & --     & 0/1  \\
+Satimage & 6  & 0.860 & 3/3   & 0.09--1.00 & $80\%$ & 2/3  \\
+Segment  & 7  & 0.943 & 2/2   & 1.82--5.09 & --     & 0/2  \\
+MNIST    & 10 & 0.873 & 7/7   & 0.03--3.45 & $78\%$ & 4/7  \\
+Catalan  & 10 & 0.928 & 6/7   & 0.01--0.83 & $56\%$ & 7/7  \\
+Letter   & 26 & 0.639 & 23/23 & 0.01--8.42 & $88\%$ & 2/23 \\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+
+\subsection{Selecting a regular graph}
+\label{sec:selection}
+
+The results above favour regular graphs, but for a given number of classes $k$ and degree $d$ there can be many of them. We therefore ask whether a structural property of a graph can identify a good one. We consider five properties: the number of spanning trees, the average path length, the diameter, the girth and the number of triangles.
+
+The property is chosen using the simulated data of Section~\ref{sec:simdesign} with $\varkappa=8$. We take $k=10$ and all connected $d$--regular graphs up to isomorphism for $d=3,4,5,6$, that is, $19$, $59$, $60$ and $21$ graph types, respectively. For each graph type we consider at most $1{,}000$ labeled graphs, selected at random if the type has more. The accuracy of a graph type is the mean accuracy over its labeled graphs and over $20$ independent runs.
+
+Within each degree we compute the Spearman correlation between each property and the mean accuracy (Table~\ref{tab:selection_rho}). The number of spanning trees has a positive correlation, which is also the strongest among the five properties for every degree. We therefore expect a graph type with more spanning trees to be more accurate, and for each degree we select the type with the most spanning trees.
+
+\begin{table}[t]
+	\centering
+	\footnotesize
+	\setlength{\tabcolsep}{3pt}
+		\caption{Spearman correlation between graph properties and mean accuracy on the simulated data ($k=10$, $\varkappa=8$, L2--SVM). The symbol -- indicates that the property takes the same value for all graphs of that degree, so the correlation is not defined.}
+	\label{tab:selection_rho}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lcccc@{}}
+		\toprule
+		Property & $d=3$ & $d=4$ & $d=5$ & $d=6$ \\
+		\midrule
+		Number of spanning trees & $0.99$  & $0.99$  & $0.94$  & $0.88$  \\
+		Number of triangles      & $-0.94$ & $-0.97$ & $-0.92$ & $-0.82$ \\
+		Average path length      & $-0.82$ & $-0.55$ & --      & --      \\
+		Diameter                 & $-0.69$ & $-0.43$ & --      & --      \\
+		Girth                    & $0.81$  & $0.31$  & $0.22$  & --      \\
+		\bottomrule
+	\end{tabular*}
+\end{table}
+
+The selected graph types are the Petersen graph ($d=3$), the graph obtained from the $5$--cycle by replacing each vertex with two non--adjacent copies ($d=4$), the complete bipartite graph $K_{5,5}$ ($d=5$), and the complement of the disjoint union of $K_4$ and the triangular prism ($d=6$). To confirm this choice, we evaluate the same graphs on two real datasets with ten classes, MNIST and Catalan. Figure~\ref{fig:selection} compares each selected graph with the best graph type of the same degree, that is, the type with the highest mean test accuracy on the given dataset.
+
+The graph with the most spanning trees is itself the best type in five of the eight cases: $d=3$ and $d=5$ on MNIST, and $d=3$, $5$ and $6$ on Catalan. In the remaining three cases it is less than $0.1$ percentage points below the best type. This is why the two boxes in Figure~\ref{fig:selection} look almost identical.
+
+\begin{figure*}[t]
+	\centering
+	\includegraphics[width=0.8\textwidth]{fig5selection.pdf}
+	\caption{Test accuracy of the L2--SVM over $20$ splits for the best graph type of each degree $d$ and for the graph with the most spanning trees ($k=10$). The dashed lines represent the accuracy of the complete graph}
+	\label{fig:selection}
+\end{figure*}
+
+The gap between the best graph type and the complete graph is at most $5.3$ percentage points on MNIST and $1.2$ on Catalan, and it shrinks as the degree increases. This reflects a trade--off between accuracy and the number of binary classifiers.
+
+Symmetry alone does not guarantee a good choice. For $d=5$, the two least accurate of the $60$ graph types are symmetric, both on the simulated data and on the two real datasets. Moreover, for $d=6$ the selected graph is not symmetric. A practical rule is therefore to choose, among the regular graphs of an affordable degree, one with a large number of spanning trees. This number is easily computed by the matrix--tree theorem.
+
+
+\section{Conclusion and future work}
+\label{sec:conclusion}
+
+Under partial Wu--Lin--Weng coupling, symmetric spanning subgraphs are more accurate than non--symmetric ones with the same numbers of vertices and edges, on both simulated and real datasets. This holds for both L1--SVM and L2--SVM binary classifiers. The two classifiers do not differ significantly in most configurations, but where they do, the L2--SVM is more accurate. The advantage of symmetric graphs is largely attributable to regularity and diminishes as the average degree increases. A higher average degree also reduces the accuracy lost relative to the complete graph. Among regular graphs of a given degree, the one with the most spanning trees was the best or nearly the best in our experiments with ten classes. We therefore suggest that practitioners first choose an affordable degree and then select a regular graph of that degree with many spanning trees.
+
+Future work should examine spectral graph properties as selection criteria, and test the selection rule on problems with hundreds or thousands of classes. Ramanujan graphs, which are regular graphs with an optimal spectral gap, are natural candidates for such a study.
+
+\backmatter
+
+\section*{Supplementary information}
+
+Online Resource 1 (ESM\_1.pdf) contains the results for the L1--SVM, namely figures and tables for the simulation study and the real--data experiments, and a comparison of the L1--SVM and the L2--SVM on the real data.
+
+\section*{Statements and Declarations}
+
+\noindent\textbf{Funding} The authors were supported by grant VEGA 2/0056/25; by the EU
+NextGenerationEU through the Recovery and Resilience Plan for Slovakia under
+the project 17I04-04-V05-00114 (AI-ONKO); and by the Slovak Academy of
+Sciences under Doktogrant APP0801, and  APP0766.
+
+\noindent\textbf{Conflict of interest/Competing interests} The authors declare that they have no known competing financial interests or personal relationships that could have appeared to influence the work reported in this paper.
+
+\noindent\textbf{Ethics approval and consent to participate} Not applicable.
+
+\noindent\textbf{Consent for publication} Not applicable.
+
+\noindent\textbf{Data availability} The datasets used in this study are publicly available.
+
+\noindent\textbf{Materials availability} Not applicable.
+
+\noindent\textbf{Code availability} The code, the data splits and the results of the experiments are available at \url{https://github.com/Haidar2a/Symmetric-coupling}.
+
+\noindent\textbf{Author contributions} Ali Haidar: Methodology, Software, Visualization, Writing -- original draft. Muhammad Azeem: Software, Validation, Writing -- review and editing. Ondrej \v{S}uch: Conceptualization, Formal analysis, Supervision.
+
+\begin{thebibliography}{99}
+
+\bibitem{HTcoupling98} Hastie T, Tibshirani R (1998) Classification by pairwise coupling. The Annals of Statistics 26(2):451--471
+
+\bibitem{wlw} Wu TF, Lin CJ, Weng RC (2004) Probability estimates for multi-class classification by pairwise coupling. Journal of Machine Learning Research 5:975--1005
+
+\bibitem{votevsovo} Duan KB, Keerthi SS (2005) Which is the best multiclass SVM method? An empirical study. In: Proceedings of the International Workshop on Multiple Classifier Systems. Springer, pp 278--285
+
+\bibitem{Such1} \v{S}uch O, Barreda S (2016) Bayes covariant multi-class classification. Pattern Recognition Letters 84:99--106
+
+\bibitem{rocha} Rocha A, Goldenstein SK (2014) Multiclass from binary: Expanding one-versus-all, one-versus-one and ECOC-based approaches. IEEE Transactions on Neural Networks and Learning Systems 25(2):289--302
+
+\bibitem{SuchFabricius2023} \v{S}uch O, Fabricius R (2023) Bridging performance gap between minimal and maximal SVM models. Transactions on Machine Learning Research
+
+\bibitem{Diestel17} Diestel R (2017) Graph Theory, 5th ed. Graduate Texts in Mathematics 173. Springer
+
+\bibitem{hsulin2002} Hsu CW, Lin CJ (2002) A comparison of methods for multiclass support vector machines. IEEE Transactions on Neural Networks 13(2):415--425
+
+\bibitem{platt1999large} Platt JC, Cristianini N, Shawe-Taylor J (2000) Large margin DAGs for multiclass classification. In: Advances in Neural Information Processing Systems 12. MIT Press, pp 547--553
+
+\bibitem{takahashi2003optimizing} Takahashi F, Abe S (2003) Optimizing directed acyclic graph support vector machines. In: Proceedings of Artificial Neural Networks in Pattern Recognition (ANNPR 2003), pp 166--170
+
+\bibitem{zhou2017one} Zhou L, Wang Q, Fujita H (2017) One versus one multi-class classification fusion using optimizing decision directed acyclic graph for predicting listing status of companies. Information Fusion 36:80--89
+
+\bibitem{elkan2001foundations} Elkan C (2001) The foundations of cost-sensitive learning. In: Proceedings of the Seventeenth International Joint Conference on Artificial Intelligence, pp 973--978
+
+\bibitem{A062734} Sloane NJA (2026) Sequence A062734: Triangle read by rows in which row n gives the number of connected labeled graphs with n nodes and m edges. The On-Line Encyclopedia of Integer Sequences. Available at: \url{https://oeis.org/A062734}
+
+\bibitem{biggs1993algebraic} Biggs N (1993) Algebraic Graph Theory. Cambridge University Press
+
+\bibitem{stegerwormald} Steger A, Wormald NC (1999) Generating random regular graphs quickly. Combinatorics, Probability and Computing 8(4):377--396
+
+\bibitem{vigerlatapy} Viger F, Latapy M (2016) Efficient and simple generation of random simple connected graphs with prescribed degree sequence. Journal of Complex Networks 4(1):15--37
+
+\bibitem{l1svm} Cortes C, Vapnik V (1995) Support-vector networks. Machine Learning 20(3):273--297
+
+\bibitem{SAH} \v{S}uch O, Azeem M, Haidar A (2025) On canonical modelling alternatives for probabilistic multi-class support vector machines. In: Proceedings of the 2025 Innovations in Intelligent Systems and Applications Conference (ASYU). IEEE, pp 1--6
+
+\bibitem{L2svm} Bartlett PL, Tewari A (2007) Sparseness vs estimating conditional probabilities: Some asymptotic results. Journal of Machine Learning Research 8:775--790
+
+\bibitem{plat} Platt JC (1999) Probabilistic outputs for support vector machines and comparisons to regularized likelihood methods. In: Smola AJ, Bartlett PL, Sch\"olkopf B, Schuurmans D (eds) Advances in Large Margin Classifiers. MIT Press, pp 61--74
+
+\bibitem{normal} Br\"ummer N, Swart A, Mo\v{s}ner L, Silnova A, Plchot O, Stafylakis T, Burget L (2022) Probabilistic spherical discriminant analysis: An alternative to PLDA for length-normalized embeddings. Preprint at https://arxiv.org/abs/2203.14893
+
+\bibitem{sphereface} Liu W, Wen Y, Yu Z, Li M, Raj B, Song L (2017) SphereFace: Deep hypersphere embedding for face recognition. In: Proceedings of the 2017 IEEE Conference on Computer Vision and Pattern Recognition (CVPR). IEEE, pp 6738--6746
+
+\bibitem{fishervmf} Fisher RA (1953) Dispersion on a sphere. Proceedings of the Royal Society of London. Series A, Mathematical and Physical Sciences 217(1130):295--305
+
+
+
+\bibitem{tamme} Tammes PML (1930) On the origin of number and arrangement of the places of exit on the surface of pollen-grains. Recueil des Travaux Botaniques N\'eerlandais 27(1):1--84
+
+\bibitem{musin} Musin OR, Tarasov AS (2015) The Tammes problem for $N=14$. Experimental Mathematics 24(4):460--468
+
+\bibitem{artc} Elkin LA, Kay M, Higgins JJ, Wobbrock JO (2021) An aligned rank transform procedure for multifactor contrast tests. In: The 34th Annual ACM Symposium on User Interface Software and Technology (UIST). ACM, pp 754--768
+
+\bibitem{uci} UCI Machine Learning Repository. Available at: \url{https://archive.ics.uci.edu/datasets}
+
+\bibitem{WLWdata} SVM benchmark datasets. Available at: \url{https://www.csie.ntu.edu.tw/~cjlin/papers/svmprob/data/}
+
+\bibitem{commonvoice} Mozilla Common Voice (2026) Common Voice speech datasets. Mozilla Data Collective. Available at: \url{https://mozilladatacollective.com/datasets}
+
+\bibitem{ecapa} Desplanques B, Thienpondt J, Demuynck K (2020) ECAPA-TDNN: Emphasized channel attention, propagation and aggregation in TDNN based speaker verification. Preprint at https://arxiv.org/abs/2005.07143
+
+\bibitem{spa} \v{S}uch O, Azeem M, Haidar A, \v{S}kvarek O (2026) Explainability of speaker recognition system via phonetic traits. In: Proceedings of the 2026 Signal Processing: Algorithms, Architectures, Arrangements, and Applications (SPA). IEEE, pp 189--194
+
+\bibitem{bhattacharya2019} Bhattacharya G, Alam J, Kenny P (2019) Adapting end-to-end neural speaker verification to new languages and recording conditions with adversarial training. In: Proceedings of ICASSP, pp 6041--6045
+
+\end{thebibliography}
+
+\end{document}

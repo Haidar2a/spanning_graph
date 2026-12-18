@@ -1,0 +1,3 @@
+"Config","Family","Ref_ID","Ref_Type","Aut","Labeled","Regular","VT","Triangles","Vertex_Orbits","Edge_Orbits","Lambda2","Degree_Seq","SVM","N_graphs","Mean","Median","Max","Min","Range","SD_between_graphs"
+"6_15","6_15__ID01",1,1,720,1,TRUE,TRUE,20,1,1,1.2,"555555","L1-SVM",1,0.723666666666667,0.723666666666667,0.723666666666667,0.723666666666667,0,NA
+"6_15","6_15__ID01",1,1,720,1,TRUE,TRUE,20,1,1,1.2,"555555","L2-SVM",1,0.728333333333333,0.728333333333333,0.728333333333333,0.728333333333333,0,NA
